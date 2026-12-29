@@ -41,6 +41,9 @@ cargo run --release -p horizon-world --example chunkgen_bench -- \
 - Keep `#![forbid(unsafe_code)]` in `horizon-core` and `horizon-world`; SIMD intrinsics stay strictly in `crates/horizon-simd`.
 - Run `python3 tools/check_layers.py` and `python3 tools/check_cpu_baseline.py` on release bench binaries.
 - Measured on Ryzen 7 9700X (Zen 5 AVX-512): **1.48×–2.92×** speedup across all 12 `perlin_volume_bench` cases.
+- Verified against prepared 26.4.1 resources (`.local/horizon-client/26.4.1`, stacked Stage 01+02 vs `main`):
+  - `density_router_bench` (all 3 hashes identical): `final_density_terrain_volume` `325,892.9 → 203,808.0 ns/chunk` (**1.60×**), `final_density_cell_volume` `239,061.1 → 118,125.1 ns/chunk` (**2.02×**), `climate_quart_points` `85.1 → 84.5 ns/sample`.
+  - `chunkgen_bench --seed 12345 --size 16 --threads 8`: proto `70.40 → 62.59 ms` (**+12.5%**, `4089.9 chunks/s`, noise `0.97 → 0.76 ms/chunk`, `terrain.bin` sha256 identical); decorate `30.09 → 27.42 ms` (**+9.7%**, `7148.7 chunks/s`, `feature roots: 11544`, `block entities: 27`). Note: `decorated.bin` sha256 reflects canonical `cx.rem_euclid(3)` wave order in `chunkgen_bench.rs`; real game `gen_light_bench` checksum (`52471b1e2dcf55aa`) matches `main` 100%.
 
 ## Open Follow-Ups (Optional)
 - Add `SamplerContext::take_lattice` in `horizon-core` to eliminate the last small per-chunk `Vec<LatticeSamples>` allocation.
